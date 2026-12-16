@@ -9,12 +9,15 @@ export function Header() {
       <Container className="flex items-center justify-between py-5">
         <Logo />
         <nav className="flex items-center gap-4">
-          <Link href="/login" className="font-semibold hover:underline">
+          <Link
+            href="/login"
+            className="font-semibold whitespace-nowrap hover:underline"
+          >
             Log in
           </Link>
-          <ButtonLink href="/signup" className="hidden sm:inline-flex">
-            Start your ledger
-          </ButtonLink>
+          <div className="hidden sm:block">
+            <ButtonLink href="/signup">Start your ledger</ButtonLink>
+          </div>
         </nav>
       </Container>
     </header>
