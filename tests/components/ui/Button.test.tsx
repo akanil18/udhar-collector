@@ -24,16 +24,18 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("uses a different style for the secondary variant", () => {
+  it("gives every variant its own style", () => {
     render(
       <>
         <Button>Primary</Button>
         <Button variant="secondary">Secondary</Button>
+        <Button variant="inverse">Inverse</Button>
       </>,
     );
-    expect(screen.getByText("Primary").className).not.toBe(
-      screen.getByText("Secondary").className,
+    const classes = ["Primary", "Secondary", "Inverse"].map(
+      (name) => screen.getByText(name).className,
     );
+    expect(new Set(classes).size).toBe(3);
   });
 });
 
