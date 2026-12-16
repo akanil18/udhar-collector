@@ -4,10 +4,12 @@ Shop ledger web app (customers, bills, payments, owner business page). Voice cal
 Plan lives in `docs/PLAN.md`. Work one phase at a time.
 
 ## Stack
+
 Next.js (App Router) · React · TypeScript (strict) · Tailwind · Supabase (Auth + Postgres + RLS) · Zod · Recharts
 Tests: Vitest (unit/integration), Playwright (end-to-end). UI language: English only.
 
 ## Layers (dependencies point inward only)
+
 ```
 src/
   app/             routes and pages only; no business logic
@@ -20,11 +22,13 @@ tests/             mirrors src/; e2e/ for Playwright
 supabase/migrations/   SQL, one file per change
 docs/              PLAN.md, decisions
 ```
+
 - `domain` imports nothing from other layers or from frameworks.
 - `services` depend on repository **interfaces**, never on Supabase directly.
 - Components call services through server actions; they never touch the database.
 
 ## OOP and SOLID, applied here
+
 - **S**: one class, one reason to change. `BillService` creates bills; it does not format money or send alerts.
 - **O**: new behaviour (e.g. a discount rule) is a new class implementing `DiscountRule`, not an edit to an if-chain.
 - **L**: any repository implementation (Supabase or in-memory) must pass the same contract tests.
@@ -33,6 +37,7 @@ docs/              PLAN.md, decisions
 - Value objects (`Money`, `Mobile`) validate themselves and are immutable.
 
 ## Domain rules
+
 - Money is an integer in paise via `Money`. No floats anywhere.
 - Due = sum(bills) − sum(payments). Calculated, never stored or typed in.
 - Bills and payments are never silently edited; corrections are recorded.
@@ -40,6 +45,7 @@ docs/              PLAN.md, decisions
 - Customer mobile is unique per business.
 
 ## Code style
+
 - Small functions and files. Descriptive names over comments.
 - Comment only what the code cannot say (why, not what). Keep comments short.
 - No `any`. No dead code. No commented-out code. No TODOs without a phase number.
@@ -47,6 +53,7 @@ docs/              PLAN.md, decisions
 - Errors are typed domain errors, not strings.
 
 ## Testing
+
 - Write the test first for domain and services (TDD).
 - Unit: entities, value objects, services with in-memory repositories.
 - Contract: one shared suite run against every repository implementation.
@@ -55,12 +62,14 @@ docs/              PLAN.md, decisions
 - A phase is not done until `npm run lint`, `npm run typecheck` and `npm test` pass.
 
 ## UI
+
 - Use the `frontend-design` skill for any new screen or visual change.
 - Tokens only (colours, spacing, type) from the design system; no one-off hex values in components.
 - Mobile first. Large tap targets. Plain words, no jargon.
 - Accessible: labels, focus states, contrast AA.
 
 ## Workflow
+
 - Work directly on `main`.
 - Commit often: one small logical step per commit (one value object, one service, one migration, one component, one test file). Each phase should produce many commits.
 - Every commit leaves lint, typecheck and tests passing. Tests go in the same commit as the code they cover, or the commit before it.

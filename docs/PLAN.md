@@ -3,7 +3,9 @@
 Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tests passing and a short review.
 
 ## Phase 0: Foundation
+
 **Goal:** an empty but disciplined project.
+
 - Next.js + TypeScript strict + Tailwind, ESLint, Prettier.
 - Folder layers from `CLAUDE.md`. Path aliases.
 - Vitest and Playwright configured with one passing sample test each.
@@ -13,7 +15,9 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Done when:** `npm run lint && npm run typecheck && npm test` pass in CI.
 
 ## Phase 1: Design system and landing page
+
 **Goal:** a crystal-simple public page that explains the product and sends people to sign up.
+
 - Design direction decided first (using `frontend-design`): one accent colour, one font family, generous whitespace, light theme. Tokens live in one file.
 - Core components: Button, Input, Card, Logo, Container.
 - Landing page: hero (one line + one button), three steps ("Add customers, add bills, see who owes"), three benefits, final call to action, footer. English, short sentences.
@@ -23,7 +27,9 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Done when:** you approve colours, font and copy on a desktop and a phone screenshot.
 
 ## Phase 2: Authentication and shop setup
+
 **Goal:** an owner can sign in and land in their own shop.
+
 - Supabase Auth: Google, Facebook, phone OTP.
 - Protected routes (middleware). Log out.
 - First login asks for shop name, creates `businesses`.
@@ -33,7 +39,9 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Done when:** a new user signs in, names a shop, and sees an empty app shell.
 
 ## Phase 3: Customers
+
 **Goal:** the owner manages customers.
+
 - Domain: `Customer`, `Mobile` value object, `CustomerRepository` interface, `CustomerService`.
 - Supabase and in-memory repositories (shared contract tests).
 - Pages: customer list with search, add and edit customer (name, mobile).
@@ -43,7 +51,9 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Done when:** customers can be added, searched and edited, and duplicates are rejected.
 
 ## Phase 4: Products, bills and payments
+
 **Goal:** the core ledger.
+
 - Domain: `Money`, `Product`, `Bill`, `BillItem`, `Payment`, `LedgerCalculator`.
 - Product catalog (name, sale price, cost price).
 - Customer page: total due, bills sorted by date (newest first) with their items, new bill, record payment.
@@ -53,7 +63,9 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Done when:** the due on a customer is always correct and every bill is visible in one place.
 
 ## Phase 5: Dashboard
+
 **Goal:** the owner sees the state of the shop at a glance.
+
 - Total outstanding, collected this month, overdue count, top customers by due.
 - Simple trend chart.
 
@@ -61,7 +73,9 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Done when:** dashboard numbers match the customer pages.
 
 ## Phase 6: Owner business page
+
 **Goal:** profit and smarter discounts.
+
 - Suppliers, purchases, expenses.
 - Profit report by month: sales minus cost of goods minus expenses.
 - Repeat-customer insights (visits, total spend).
@@ -71,10 +85,12 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Done when:** the profit figure can be reproduced by hand from the entries.
 
 ## Phase 7: Hardening and launch
+
 - Security review, RLS audit, input validation sweep.
 - Accessibility and performance pass.
 - Error pages, empty states, loading states.
 - Deploy to Vercel + Supabase production; backup plan.
 
 ## Phase 8: Voice (separate plan)
+
 Reminders, consent, scheduler, Twilio + LiveKit AI calls, promise tracking. Planned only after Phase 7 ships.
