@@ -19,7 +19,7 @@ export function LedgerCard({ customerName, entries }: LedgerCardProps) {
       aria-label={`Ledger for ${customerName}`}
       className="rounded-2xl border border-mist bg-white p-6 shadow-sm sm:p-8"
     >
-      <h3 className="text-lg font-semibold">{customerName}</h3>
+      <p className="text-lg font-semibold">{customerName}</p>
       <ul className="mt-4 divide-y divide-dashed divide-mist">
         {entries.map((entry) => (
           <li
