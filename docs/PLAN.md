@@ -18,7 +18,7 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 
 **Goal:** a crystal-simple public page that explains the product and sends people to sign up.
 
-- Design direction decided first (using `frontend-design`): one accent colour, one font family, generous whitespace, light theme. Tokens live in one file.
+- Design direction decided first (using `frontend-design`); colour themes are picked from https://colors.elwyn.co/. One accent colour, one font family, generous whitespace, light theme. Tokens live in one file.
 - Core components: Button, Input, Card, Logo, Container.
 - Landing page: hero (one line + one button), three steps ("Add customers, add bills, see who owes"), three benefits, final call to action, footer. English, short sentences.
 - Sign up and Log in buttons link to routes built in Phase 2.
