@@ -1,3 +1,4 @@
+import type pg from "pg";
 import { createPool } from "@/infrastructure/postgres/createPool";
 import { PgCustomerRepository } from "@/infrastructure/postgres/PgCustomerRepository";
 import { PgBusinessRepository } from "@/infrastructure/postgres/PgBusinessRepository";
@@ -21,17 +22,18 @@ type Services = {
   customers: CustomerService;
 };
 
-// Kept on globalThis so dev-mode reloads reuse one connection pool.
-const holder = globalThis as { __services?: Services };
+// Only the pool is kept on globalThis, so dev-mode reloads reuse one set of
+// connections. Services are cheap to build and always match the current code.
+const holder = globalThis as { __pool?: pg.Pool };
+
+function getPool(): pg.Pool {
+  holder.__pool ??= createPool(requireEnv("DATABASE_URL"));
+  return holder.__pool;
+}
 
 /** The only place where concrete classes are chosen and wired together. */
 export function getServices(): Services {
-  holder.__services ??= build();
-  return holder.__services;
-}
-
-function build(): Services {
-  const pool = createPool(requireEnv("DATABASE_URL"));
+  const pool = getPool();
   const auth = new AuthService({
     users: new PgUserRepository(pool),
     sessions: new PgSessionRepository(pool),
