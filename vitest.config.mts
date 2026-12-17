@@ -12,6 +12,7 @@ export default defineConfig({
     env: loadEnv("test", process.cwd(), ""),
     globalSetup: ["tests/global-setup.ts"],
     testTimeout: 20_000,
+    hookTimeout: 30_000,
     fileParallelism: false,
     setupFiles: ["tests/setup.ts"],
   },
