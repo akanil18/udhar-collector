@@ -9,6 +9,7 @@ type AppHeaderProps = { shopName: string; ownerName: string };
 const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/customers", label: "Customers" },
+  { href: "/settings/columns", label: "Columns" },
 ];
 
 export function AppHeader({ shopName, ownerName }: AppHeaderProps) {
