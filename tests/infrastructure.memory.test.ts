@@ -1,9 +1,11 @@
 import { InMemorySessionRepository } from "@/infrastructure/memory/InMemorySessionRepository";
 import { InMemoryUserRepository } from "@/infrastructure/memory/InMemoryUserRepository";
 import { randomUUID } from "node:crypto";
+import { InMemoryCustomerRepository } from "@/infrastructure/memory/InMemoryCustomerRepository";
 import { InMemoryBusinessRepository } from "@/infrastructure/memory/InMemoryBusinessRepository";
 import { authRepositoriesContract } from "./contracts/authRepositoriesContract";
 import { businessRepositoryContract } from "./contracts/businessRepositoryContract";
+import { customerRepositoryContract } from "./contracts/customerRepositoryContract";
 
 authRepositoriesContract("in-memory", async () => ({
   users: new InMemoryUserRepository(),
@@ -13,4 +15,9 @@ authRepositoriesContract("in-memory", async () => ({
 businessRepositoryContract("in-memory", async () => ({
   businesses: new InMemoryBusinessRepository(),
   createOwner: async () => randomUUID(),
+}));
+
+customerRepositoryContract("in-memory", async () => ({
+  customers: new InMemoryCustomerRepository(),
+  createBusiness: async () => randomUUID(),
 }));
