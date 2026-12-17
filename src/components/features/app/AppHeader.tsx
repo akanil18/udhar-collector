@@ -13,7 +13,7 @@ const links = [
 
 export function AppHeader({ shopName, ownerName }: AppHeaderProps) {
   return (
-    <header className="border-b border-mist bg-white">
+    <header className="border-b border-mist bg-white print:hidden">
       <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
         <div className="flex flex-col">
           <Logo />
