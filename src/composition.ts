@@ -1,0 +1,38 @@
+import { createPool } from "@/infrastructure/postgres/createPool";
+import { PgBusinessRepository } from "@/infrastructure/postgres/PgBusinessRepository";
+import { PgSessionRepository } from "@/infrastructure/postgres/PgSessionRepository";
+import { PgUserRepository } from "@/infrastructure/postgres/PgUserRepository";
+import { Argon2PasswordHasher } from "@/infrastructure/security/Argon2PasswordHasher";
+import { CryptoSessionTokens } from "@/infrastructure/security/CryptoSessionTokens";
+import { SystemClock } from "@/infrastructure/security/SystemClock";
+import { requireEnv } from "@/lib/env";
+import { AuthService } from "@/services/AuthService";
+import { BusinessService } from "@/services/BusinessService";
+
+export const SESSION_LIFETIME_DAYS = 30;
+
+type Services = { auth: AuthService; business: BusinessService };
+
+// Kept on globalThis so dev-mode reloads reuse one connection pool.
+const holder = globalThis as { __services?: Services };
+
+/** The only place where concrete classes are chosen and wired together. */
+export function getServices(): Services {
+  holder.__services ??= build();
+  return holder.__services;
+}
+
+function build(): Services {
+  const pool = createPool(requireEnv("DATABASE_URL"));
+  return {
+    auth: new AuthService({
+      users: new PgUserRepository(pool),
+      sessions: new PgSessionRepository(pool),
+      hasher: new Argon2PasswordHasher(),
+      tokens: new CryptoSessionTokens(),
+      clock: new SystemClock(),
+      sessionLifetimeDays: SESSION_LIFETIME_DAYS,
+    }),
+    business: new BusinessService(new PgBusinessRepository(pool)),
+  };
+}
