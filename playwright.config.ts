@@ -20,7 +20,10 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     // Never reuse a running server: it could be pointed at the real database.
     reuseExistingServer: false,
-    env: { DATABASE_URL: process.env.DATABASE_URL_TEST ?? "" },
+    env: {
+      DATABASE_URL: process.env.DATABASE_URL_TEST ?? "",
+      NEXT_DIST_DIR: ".next-e2e",
+    },
   },
   use: { baseURL: `http://localhost:${PORT}` },
 });
