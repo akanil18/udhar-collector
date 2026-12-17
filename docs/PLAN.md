@@ -87,6 +87,8 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 ## Phase 7: Hardening and launch
 
 - Security review, RLS audit, input validation sweep.
+- Login rate limiting, email verification, password reset (needs an email service), optional Google login.
+- Dedicated login database role so row-level security cannot be bypassed by the connection role.
 - Accessibility and performance pass.
 - Error pages, empty states, loading states.
 - Deploy to Vercel + Neon production; backup plan.

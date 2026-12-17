@@ -2,8 +2,19 @@ import pg from "pg";
 
 export type Queryable = Pick<pg.Pool, "query">;
 
-export function createPool(connectionString: string): pg.Pool {
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
+
+/** Remote databases must use verified SSL; a local one (CI, dev) has none. */
+export function secureConnectionString(connectionString: string): string {
   const url = new URL(connectionString);
+  if (LOCAL_HOSTS.has(url.hostname)) return connectionString;
   url.searchParams.set("sslmode", "verify-full");
-  return new pg.Pool({ connectionString: url.toString(), max: 5 });
+  return url.toString();
+}
+
+export function createPool(connectionString: string): pg.Pool {
+  return new pg.Pool({
+    connectionString: secureConnectionString(connectionString),
+    max: 5,
+  });
 }
