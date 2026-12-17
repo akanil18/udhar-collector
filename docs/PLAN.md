@@ -64,10 +64,18 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 - Limits: up to 10 custom columns per shop, text up to 200 characters.
 - Rows are never silently edited: a change or removal is recorded.
 
-**Open decisions (defaults used unless you say otherwise)**
+**Decisions:** columns are defined per shop and shared by every customer's sheet; the product catalog moves to Phase 6.
 
-1. Columns are defined **per shop** and shared by every customer's sheet (consistent for reports). The alternative is per customer.
-2. The product catalog and cost prices move to Phase 6, where profit is computed from purchases and expenses.
+**Also built (from how Khatabook, OkCredit and Vyapar work):**
+
+- Bills with item lines (name, quantity, rate), a live total, and an optional due date with quick "in 7/15/30 days" choices.
+- Payments with a mode (cash, UPI, bank, other) and a "full due" shortcut.
+- Overdue amount per customer: payments settle the oldest bills first.
+- A quick spreadsheet-style "Add row" form on the sheet.
+- Cancelling an entry asks for a reason; the row stays visible, struck through. The database only allows the cancel fields to change.
+- WhatsApp reminder link with a polite message and the due amount (the owner presses send).
+- Printable statement (print or save as PDF) and CSV download.
+- Customer list shows each due and overdue, filters "only those who owe" and sorts by highest due.
 
 **Tests:** `Money`, `LedgerCalculator` (part-payments, overpayment, rounding), each column type's validation, service tests, repository contract suite, RLS, Playwright: add a column, add rows, see the due update.
 **Done when:** the due on a customer is always correct and every row, with its custom columns, is visible in one sheet sorted by date.
@@ -76,8 +84,9 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 
 **Goal:** the owner sees the state of the shop at a glance.
 
-- Total outstanding, collected this month, overdue count, top customers by due.
-- Simple trend chart.
+- Total outstanding (and customers owing), overdue amount (and customers), collected this month, given on credit this month, advances.
+- Six-month chart of billed against collected, with a table view.
+- Biggest dues and recent activity, each linking to the customer.
 
 **Tests:** query/service unit tests with fixed dates; Playwright smoke.
 **Done when:** dashboard numbers match the customer pages.
