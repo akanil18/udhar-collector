@@ -9,6 +9,8 @@
   --color-paper: #f6fafb;
   --color-due: #bb7125;
   --color-due-text: #8a5217;
+  --color-chart-billed: #bb7125;
+  --color-chart-collected: #0077a3;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
 }
 
