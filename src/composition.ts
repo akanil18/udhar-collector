@@ -1,4 +1,5 @@
 import { createPool } from "@/infrastructure/postgres/createPool";
+import { PgCustomerRepository } from "@/infrastructure/postgres/PgCustomerRepository";
 import { PgBusinessRepository } from "@/infrastructure/postgres/PgBusinessRepository";
 import { PgSessionRepository } from "@/infrastructure/postgres/PgSessionRepository";
 import { PgUserRepository } from "@/infrastructure/postgres/PgUserRepository";
@@ -8,6 +9,7 @@ import { SystemClock } from "@/infrastructure/security/SystemClock";
 import { requireEnv } from "@/lib/env";
 import { AuthService } from "@/services/AuthService";
 import { BusinessService } from "@/services/BusinessService";
+import { CustomerService } from "@/services/CustomerService";
 import { SignUpService } from "@/services/SignUpService";
 
 export const SESSION_LIFETIME_DAYS = 30;
@@ -16,6 +18,7 @@ type Services = {
   auth: AuthService;
   business: BusinessService;
   signUp: SignUpService;
+  customers: CustomerService;
 };
 
 // Kept on globalThis so dev-mode reloads reuse one connection pool.
@@ -38,5 +41,10 @@ function build(): Services {
     sessionLifetimeDays: SESSION_LIFETIME_DAYS,
   });
   const business = new BusinessService(new PgBusinessRepository(pool));
-  return { auth, business, signUp: new SignUpService(auth, business) };
+  return {
+    auth,
+    business,
+    signUp: new SignUpService(auth, business),
+    customers: new CustomerService(new PgCustomerRepository(pool)),
+  };
 }
