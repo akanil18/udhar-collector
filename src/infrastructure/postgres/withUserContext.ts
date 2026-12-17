@@ -1,5 +1,8 @@
 import type pg from "pg";
 import type { Queryable } from "./createPool";
+import { isUuid } from "./pgErrors";
+
+type RlsSetting = "app.user_id" | "app.business_id";
 
 /**
  * Runs `work` in a transaction as the limited app_user role, with one setting
@@ -7,15 +10,18 @@ import type { Queryable } from "./createPool";
  */
 async function withRlsSetting<T>(
   pool: pg.Pool,
-  setting: string,
+  setting: RlsSetting,
   value: string,
   work: (db: Queryable) => Promise<T>,
 ): Promise<T> {
+  // The id is written into the SQL so setup takes one round trip, not three;
+  // only a well-formed UUID is ever allowed in.
+  if (!isUuid(value)) throw new Error(`${setting} must be a UUID`);
   const client = await pool.connect();
   try {
-    await client.query("BEGIN");
-    await client.query("SET LOCAL ROLE app_user");
-    await client.query("SELECT set_config($1, $2, true)", [setting, value]);
+    await client.query(
+      `BEGIN; SET LOCAL ROLE app_user; SELECT set_config('${setting}', '${value}', true);`,
+    );
     const result = await work(client);
     await client.query("COMMIT");
     return result;
