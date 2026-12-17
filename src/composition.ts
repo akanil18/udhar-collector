@@ -13,6 +13,7 @@ import { requireEnv } from "@/lib/env";
 import { AuthService } from "@/services/AuthService";
 import { BusinessService } from "@/services/BusinessService";
 import { CustomerService } from "@/services/CustomerService";
+import { DashboardService } from "@/services/DashboardService";
 import { LedgerColumnService } from "@/services/LedgerColumnService";
 import { LedgerService } from "@/services/LedgerService";
 import { SignUpService } from "@/services/SignUpService";
@@ -26,6 +27,7 @@ type Services = {
   customers: CustomerService;
   columns: LedgerColumnService;
   ledger: LedgerService;
+  dashboard: DashboardService;
 };
 
 // Only the pool is kept on globalThis, so dev-mode reloads reuse one set of
@@ -51,6 +53,8 @@ export function getServices(): Services {
   const business = new BusinessService(new PgBusinessRepository(pool));
   const customerRepository = new PgCustomerRepository(pool);
   const columnRepository = new PgLedgerColumnRepository(pool);
+  const entryRepository = new PgLedgerEntryRepository(pool);
+  const clock = new SystemClock();
   return {
     auth,
     business,
@@ -60,8 +64,13 @@ export function getServices(): Services {
     ledger: new LedgerService({
       customers: customerRepository,
       columns: columnRepository,
-      entries: new PgLedgerEntryRepository(pool),
-      clock: new SystemClock(),
+      entries: entryRepository,
+      clock,
+    }),
+    dashboard: new DashboardService({
+      customers: customerRepository,
+      entries: entryRepository,
+      clock,
     }),
   };
 }

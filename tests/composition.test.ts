@@ -19,6 +19,7 @@ describe("getServices", () => {
       "business",
       "columns",
       "customers",
+      "dashboard",
       "ledger",
       "signUp",
     ]);
