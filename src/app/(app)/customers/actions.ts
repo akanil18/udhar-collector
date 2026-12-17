@@ -4,46 +4,41 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getServices } from "@/composition";
 import { toErrorMessage } from "@/lib/action-error";
-import { getCurrentBusiness, requireUser } from "@/lib/current-user";
+import { requireBusiness } from "@/lib/current-user";
 import { textValues, type FormState } from "@/lib/form-state";
 
 const customerSchema = z.object({ name: z.string(), mobile: z.string() });
 const editSchema = customerSchema.extend({ id: z.string() });
 
-async function currentShopId(): Promise<string> {
-  await requireUser();
-  const business = await getCurrentBusiness();
-  if (!business) redirect("/setup");
-  return business.id;
-}
-
 export async function createCustomer(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const shopId = await currentShopId();
+  const shop = await requireBusiness();
   const values = textValues(formData);
   const input = customerSchema.safeParse(values);
   if (!input.success)
     return { error: "Enter a name and mobile number.", values };
 
+  let customerId: string;
   try {
-    await getServices().customers.add(
-      shopId,
+    const customer = await getServices().customers.add(
+      shop.id,
       input.data.name,
       input.data.mobile,
     );
+    customerId = customer.id;
   } catch (error) {
     return { error: toErrorMessage(error), values };
   }
-  redirect("/customers");
+  redirect(`/customers/${customerId}`);
 }
 
 export async function updateCustomer(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const shopId = await currentShopId();
+  const shop = await requireBusiness();
   const values = textValues(formData);
   const input = editSchema.safeParse(values);
   if (!input.success)
@@ -51,7 +46,7 @@ export async function updateCustomer(
 
   try {
     await getServices().customers.update(
-      shopId,
+      shop.id,
       input.data.id,
       input.data.name,
       input.data.mobile,
@@ -59,5 +54,5 @@ export async function updateCustomer(
   } catch (error) {
     return { error: toErrorMessage(error), values };
   }
-  redirect("/customers");
+  redirect(`/customers/${input.data.id}`);
 }

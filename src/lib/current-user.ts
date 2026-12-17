@@ -21,3 +21,11 @@ export const getCurrentBusiness = cache(async () => {
   if (!user) return null;
   return getServices().business.findForOwner(user.id);
 });
+
+/** The logged-in owner's shop, or a redirect to log in or set one up. */
+export async function requireBusiness() {
+  await requireUser();
+  const business = await getCurrentBusiness();
+  if (!business) redirect("/setup");
+  return business;
+}
