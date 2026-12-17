@@ -1,26 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-const uniqueEmail = () =>
-  `owner-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@shop.com`;
-
-async function signUpOwner(page: Page) {
-  await page.goto("/signup");
-  await page.getByLabel("First name").fill("Anil");
-  await page.getByLabel("Last name").fill("Kumar");
-  await page.getByLabel("Mobile number").fill("9876543210");
-  await page.getByLabel("Shop name").fill("Kumar General Store");
-  await page.getByLabel("Email").fill(uniqueEmail());
-  await page.getByLabel(/^Password/).fill("correct-horse-battery");
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
-
-async function addCustomer(page: Page, name: string, mobile: string) {
-  await page.goto("/customers/new");
-  await page.getByLabel("Customer name").fill(name);
-  await page.getByLabel("Mobile number").fill(mobile);
-  await page.getByRole("button", { name: "Add customer" }).click();
-}
+import { expect, test } from "@playwright/test";
+import { addCustomer, CUSTOMER_PAGE, signUpOwner } from "./support";
 
 test.describe("customers", () => {
   test.beforeEach(async ({ page }) => {
@@ -38,8 +17,10 @@ test.describe("customers", () => {
     page,
   }) => {
     await addCustomer(page, "Ramesh Kumar", "98765 11111");
-    await expect(page).toHaveURL(/\/customers$/);
+    await expect(page).toHaveURL(CUSTOMER_PAGE);
     await addCustomer(page, "Sunita Devi", "9876522222");
+    await expect(page).toHaveURL(CUSTOMER_PAGE);
+    await page.goto("/customers");
 
     const list = page.getByRole("list").filter({ hasText: "Ramesh Kumar" });
     await expect(list.getByRole("listitem")).toHaveCount(2);
@@ -51,7 +32,10 @@ test.describe("customers", () => {
 
   test("searching narrows the list by name or mobile", async ({ page }) => {
     await addCustomer(page, "Ramesh Kumar", "9876511111");
+    await expect(page).toHaveURL(CUSTOMER_PAGE);
     await addCustomer(page, "Sunita Devi", "9123422222");
+    await expect(page).toHaveURL(CUSTOMER_PAGE);
+    await page.goto("/customers");
 
     await page.getByLabel("Search customers").fill("sun");
     await page.getByRole("button", { name: "Search" }).click();
@@ -72,6 +56,7 @@ test.describe("customers", () => {
     page,
   }) => {
     await addCustomer(page, "Ramesh Kumar", "9876511111");
+    await expect(page).toHaveURL(CUSTOMER_PAGE);
     await addCustomer(page, "Someone Else", "+91 98765 11111");
     await expect(page.locator("form [role=alert]")).toHaveText(
       "A customer with this mobile number already exists.",
@@ -88,13 +73,15 @@ test.describe("customers", () => {
 
   test("an owner edits a customer's details", async ({ page }) => {
     await addCustomer(page, "Ramesh Kumar", "9876511111");
-    await page.getByRole("link", { name: /Ramesh Kumar/ }).click();
+    await page.getByRole("link", { name: "Edit details" }).click();
     await page.getByLabel("Customer name").fill("Ramesh K. Sharma");
     await page.getByLabel("Mobile number").fill("9876599999");
     await page.getByRole("button", { name: "Save changes" }).click();
 
-    await expect(page).toHaveURL(/\/customers$/);
-    await expect(page.getByText("Ramesh K. Sharma")).toBeVisible();
+    await expect(page).toHaveURL(CUSTOMER_PAGE);
+    await expect(
+      page.getByRole("heading", { name: "Ramesh K. Sharma" }),
+    ).toBeVisible();
     await expect(page.getByText("98765 99999")).toBeVisible();
   });
 
@@ -110,8 +97,7 @@ test("one shop cannot open another shop's customer", async ({ browser }) => {
   const first = await browser.newPage();
   await signUpOwner(first);
   await addCustomer(first, "Private Customer", "9876511111");
-  await first.getByRole("link", { name: /Private Customer/ }).click();
-  await expect(first).toHaveURL(/\/customers\/[0-9a-f-]{36}$/);
+  await expect(first).toHaveURL(CUSTOMER_PAGE);
   const customerUrl = first.url();
 
   const second = await browser.newPage();
