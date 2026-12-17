@@ -17,7 +17,9 @@ describe("getServices", () => {
     expect(Object.keys(getServices()).sort()).toEqual([
       "auth",
       "business",
+      "columns",
       "customers",
+      "ledger",
       "signUp",
     ]);
   });

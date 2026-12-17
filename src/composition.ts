@@ -1,6 +1,8 @@
 import type pg from "pg";
 import { createPool } from "@/infrastructure/postgres/createPool";
 import { PgCustomerRepository } from "@/infrastructure/postgres/PgCustomerRepository";
+import { PgLedgerColumnRepository } from "@/infrastructure/postgres/PgLedgerColumnRepository";
+import { PgLedgerEntryRepository } from "@/infrastructure/postgres/PgLedgerEntryRepository";
 import { PgBusinessRepository } from "@/infrastructure/postgres/PgBusinessRepository";
 import { PgSessionRepository } from "@/infrastructure/postgres/PgSessionRepository";
 import { PgUserRepository } from "@/infrastructure/postgres/PgUserRepository";
@@ -11,6 +13,8 @@ import { requireEnv } from "@/lib/env";
 import { AuthService } from "@/services/AuthService";
 import { BusinessService } from "@/services/BusinessService";
 import { CustomerService } from "@/services/CustomerService";
+import { LedgerColumnService } from "@/services/LedgerColumnService";
+import { LedgerService } from "@/services/LedgerService";
 import { SignUpService } from "@/services/SignUpService";
 
 export const SESSION_LIFETIME_DAYS = 30;
@@ -20,6 +24,8 @@ type Services = {
   business: BusinessService;
   signUp: SignUpService;
   customers: CustomerService;
+  columns: LedgerColumnService;
+  ledger: LedgerService;
 };
 
 // Only the pool is kept on globalThis, so dev-mode reloads reuse one set of
@@ -43,10 +49,19 @@ export function getServices(): Services {
     sessionLifetimeDays: SESSION_LIFETIME_DAYS,
   });
   const business = new BusinessService(new PgBusinessRepository(pool));
+  const customerRepository = new PgCustomerRepository(pool);
+  const columnRepository = new PgLedgerColumnRepository(pool);
   return {
     auth,
     business,
     signUp: new SignUpService(auth, business),
-    customers: new CustomerService(new PgCustomerRepository(pool)),
+    customers: new CustomerService(customerRepository),
+    columns: new LedgerColumnService(columnRepository),
+    ledger: new LedgerService({
+      customers: customerRepository,
+      columns: columnRepository,
+      entries: new PgLedgerEntryRepository(pool),
+      clock: new SystemClock(),
+    }),
   };
 }
