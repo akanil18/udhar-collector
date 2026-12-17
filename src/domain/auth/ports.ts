@@ -1,7 +1,17 @@
 import type { Email } from "./Email";
 import type { Password } from "./Password";
+import type { Mobile } from "../shared/Mobile";
+import type { PersonName } from "../shared/PersonName";
 import type { Session } from "./Session";
 import type { User } from "./User";
+
+export type NewUser = {
+  email: Email;
+  passwordHash: string;
+  firstName: PersonName;
+  lastName: PersonName;
+  mobile: Mobile;
+};
 
 export interface UserReader {
   findById(id: string): Promise<User | null>;
@@ -10,7 +20,7 @@ export interface UserReader {
 
 export interface UserWriter {
   /** Throws EmailAlreadyRegisteredError if the email is taken. */
-  create(input: { email: Email; passwordHash: string }): Promise<User>;
+  create(input: NewUser): Promise<User>;
 }
 
 export interface SessionReader {

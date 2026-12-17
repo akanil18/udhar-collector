@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Email } from "@/domain/auth/Email";
+import { newUser } from "../support/newUser";
 import { EmailAlreadyRegisteredError } from "@/domain/auth/errors";
 import type {
   SessionReader,
@@ -25,20 +26,27 @@ export function authRepositoriesContract(
       repos = await create();
     });
 
-    const newUser = (address = "a@shop.com") =>
-      repos.users.create({
-        email: Email.parse(address),
-        passwordHash: "hash",
-      });
+    const createUser = (address = "a@shop.com") =>
+      repos.users.create(newUser(address));
 
     it("creates a user and finds it by id and by email", async () => {
-      const user = await newUser();
+      const user = await createUser();
       expect((await repos.users.findById(user.id))?.email.value).toBe(
         "a@shop.com",
       );
       expect(
         (await repos.users.findByEmail(Email.parse("A@shop.com")))?.id,
       ).toBe(user.id);
+    });
+
+    it("stores the profile details", async () => {
+      const user = await createUser();
+      const found = await repos.users.findById(user.id);
+      expect(found).toMatchObject({
+        firstName: "Anil",
+        lastName: "Kumar",
+        mobile: "9876543210",
+      });
     });
 
     it("returns null for unknown users", async () => {
@@ -51,12 +59,12 @@ export function authRepositoriesContract(
     });
 
     it("rejects a duplicate email", async () => {
-      await newUser();
-      await expect(newUser()).rejects.toThrow(EmailAlreadyRegisteredError);
+      await createUser();
+      await expect(createUser()).rejects.toThrow(EmailAlreadyRegisteredError);
     });
 
     it("stores and finds a session by token hash", async () => {
-      const user = await newUser();
+      const user = await createUser();
       const expiresAt = new Date("2030-01-01T00:00:00Z");
       await repos.sessions.create({
         userId: user.id,
@@ -73,7 +81,7 @@ export function authRepositoriesContract(
     });
 
     it("deletes a session", async () => {
-      const user = await newUser();
+      const user = await createUser();
       await repos.sessions.create({
         userId: user.id,
         tokenHash: "h2",

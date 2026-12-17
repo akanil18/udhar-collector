@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Email } from "@/domain/auth/Email";
 import { createPool } from "@/infrastructure/postgres/createPool";
 import { PgUserRepository } from "@/infrastructure/postgres/PgUserRepository";
 import { withUserContext } from "@/infrastructure/postgres/withUserContext";
+import { newUser } from "./support/newUser";
 import { testDatabaseUrl } from "./support/testDatabase";
 
 const url = testDatabaseUrl();
@@ -16,8 +16,7 @@ describe.skipIf(!url)("row-level security on businesses", () => {
     await pool.query("TRUNCATE sessions, users CASCADE");
     const users = new PgUserRepository(pool);
     const make = async (address: string) =>
-      (await users.create({ email: Email.parse(address), passwordHash: "h" }))
-        .id;
+      (await users.create(newUser(address))).id;
     ownerA = await make("a@shop.com");
     ownerB = await make("b@shop.com");
     await withUserContext(pool, ownerA, (db) =>

@@ -5,6 +5,7 @@ import {
   InvalidEmailError,
   WeakPasswordError,
 } from "@/domain/auth/errors";
+import { InvalidMobileError, InvalidNameError } from "@/domain/shared/errors";
 import { InMemorySessionRepository } from "@/infrastructure/memory/InMemorySessionRepository";
 import { InMemoryUserRepository } from "@/infrastructure/memory/InMemoryUserRepository";
 import { AuthService } from "@/services/AuthService";
@@ -16,6 +17,12 @@ import {
 
 const EMAIL = "owner@shop.com";
 const PASSWORD = "correct-horse";
+
+const profile = { firstName: "Anil", lastName: "Kumar", mobile: "9876543210" };
+
+function register(auth: AuthService, email: string, password: string) {
+  return auth.register({ ...profile, email, password });
+}
 
 function setup() {
   const users = new InMemoryUserRepository();
@@ -42,27 +49,58 @@ describe("AuthService", () => {
 
   describe("register", () => {
     it("stores the hasher's output, not the plain password", async () => {
-      const user = await ctx.auth.register(EMAIL, PASSWORD);
+      const user = await register(ctx.auth, EMAIL, PASSWORD);
       expect(user.email.value).toBe(EMAIL);
       expect(user.passwordHash).toBe(`hashed:${PASSWORD}`);
       expect(user.passwordHash).not.toBe(PASSWORD);
     });
 
     it("rejects an email that is already registered", async () => {
-      await ctx.auth.register(EMAIL, PASSWORD);
+      await register(ctx.auth, EMAIL, PASSWORD);
       await expect(
-        ctx.auth.register("OWNER@shop.com", PASSWORD),
+        register(ctx.auth, "OWNER@shop.com", PASSWORD),
       ).rejects.toThrow(EmailAlreadyRegisteredError);
     });
 
+    it("keeps the profile details in normalised form", async () => {
+      const user = await register(ctx.auth, EMAIL, PASSWORD);
+      const withSpaces = await ctx.auth.register({
+        firstName: "  Sunita ",
+        lastName: "Devi",
+        mobile: "+91 98765 43211",
+        email: "sunita@shop.com",
+        password: PASSWORD,
+      });
+      expect(user.firstName).toBe("Anil");
+      expect(withSpaces).toMatchObject({
+        firstName: "Sunita",
+        mobile: "9876543211",
+      });
+    });
+
+    it.each([
+      ["first name", { firstName: " " }, InvalidNameError],
+      ["last name", { lastName: "" }, InvalidNameError],
+      ["mobile number", { mobile: "12345" }, InvalidMobileError],
+    ])("rejects a bad %s", async (_label, change, error) => {
+      await expect(
+        ctx.auth.register({
+          ...profile,
+          email: EMAIL,
+          password: PASSWORD,
+          ...change,
+        }),
+      ).rejects.toThrow(error);
+    });
+
     it("rejects an invalid email", async () => {
-      await expect(ctx.auth.register("nope", PASSWORD)).rejects.toThrow(
+      await expect(register(ctx.auth, "nope", PASSWORD)).rejects.toThrow(
         InvalidEmailError,
       );
     });
 
     it("rejects a weak password", async () => {
-      await expect(ctx.auth.register(EMAIL, "short")).rejects.toThrow(
+      await expect(register(ctx.auth, EMAIL, "short")).rejects.toThrow(
         WeakPasswordError,
       );
     });
@@ -70,7 +108,7 @@ describe("AuthService", () => {
 
   describe("login", () => {
     beforeEach(async () => {
-      await ctx.auth.register(EMAIL, PASSWORD);
+      await register(ctx.auth, EMAIL, PASSWORD);
     });
 
     it("returns a session token that identifies the user", async () => {
@@ -105,14 +143,14 @@ describe("AuthService", () => {
     });
 
     it("returns null once the session has expired", async () => {
-      await ctx.auth.register(EMAIL, PASSWORD);
+      await register(ctx.auth, EMAIL, PASSWORD);
       const { token } = await ctx.auth.login(EMAIL, PASSWORD);
       ctx.clock.advanceDays(31);
       expect(await ctx.auth.authenticate(token)).toBeNull();
     });
 
     it("still works just before expiry", async () => {
-      await ctx.auth.register(EMAIL, PASSWORD);
+      await register(ctx.auth, EMAIL, PASSWORD);
       const { token } = await ctx.auth.login(EMAIL, PASSWORD);
       ctx.clock.advanceDays(29);
       expect(await ctx.auth.authenticate(token)).not.toBeNull();
@@ -121,7 +159,7 @@ describe("AuthService", () => {
 
   describe("logout", () => {
     it("ends the session", async () => {
-      await ctx.auth.register(EMAIL, PASSWORD);
+      await register(ctx.auth, EMAIL, PASSWORD);
       const { token } = await ctx.auth.login(EMAIL, PASSWORD);
       await ctx.auth.logout(token);
       expect(await ctx.auth.authenticate(token)).toBeNull();

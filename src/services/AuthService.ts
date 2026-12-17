@@ -5,6 +5,8 @@ import {
   WeakPasswordError,
 } from "@/domain/auth/errors";
 import { Password } from "@/domain/auth/Password";
+import { Mobile } from "@/domain/shared/Mobile";
+import { PersonName } from "@/domain/shared/PersonName";
 import type {
   Clock,
   PasswordHasher,
@@ -25,6 +27,14 @@ type AuthDependencies = {
   sessionLifetimeDays: number;
 };
 
+export type RegistrationInput = {
+  firstName: string;
+  lastName: string;
+  mobile: string;
+  email: string;
+  password: string;
+};
+
 export type LoginResult = { token: string; expiresAt: Date; user: User };
 
 const DAY_MS = 86_400_000;
@@ -34,11 +44,20 @@ export class AuthService {
 
   constructor(private readonly deps: AuthDependencies) {}
 
-  async register(rawEmail: string, rawPassword: string): Promise<User> {
-    const email = Email.parse(rawEmail);
-    const password = Password.parse(rawPassword);
+  async register(input: RegistrationInput): Promise<User> {
+    const firstName = PersonName.parse(input.firstName, "first name");
+    const lastName = PersonName.parse(input.lastName, "last name");
+    const mobile = Mobile.parse(input.mobile);
+    const email = Email.parse(input.email);
+    const password = Password.parse(input.password);
     const passwordHash = await this.deps.hasher.hash(password);
-    return this.deps.users.create({ email, passwordHash });
+    return this.deps.users.create({
+      email,
+      passwordHash,
+      firstName,
+      lastName,
+      mobile,
+    });
   }
 
   async login(rawEmail: string, rawPassword: string): Promise<LoginResult> {

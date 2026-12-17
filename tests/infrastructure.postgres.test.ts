@@ -1,11 +1,11 @@
 import { afterAll } from "vitest";
-import { Email } from "@/domain/auth/Email";
 import { createPool } from "@/infrastructure/postgres/createPool";
 import { PgBusinessRepository } from "@/infrastructure/postgres/PgBusinessRepository";
 import { PgSessionRepository } from "@/infrastructure/postgres/PgSessionRepository";
 import { PgUserRepository } from "@/infrastructure/postgres/PgUserRepository";
 import { authRepositoriesContract } from "./contracts/authRepositoriesContract";
 import { businessRepositoryContract } from "./contracts/businessRepositoryContract";
+import { newUser } from "./support/newUser";
 import { testDatabaseUrl } from "./support/testDatabase";
 
 const url = testDatabaseUrl();
@@ -29,12 +29,7 @@ if (url) {
     return {
       businesses: new PgBusinessRepository(pool),
       createOwner: async () =>
-        (
-          await users.create({
-            email: Email.parse(`owner${++counter}@shop.com`),
-            passwordHash: "hash",
-          })
-        ).id,
+        (await users.create(newUser(`owner${++counter}@shop.com`))).id,
     };
   });
 }
