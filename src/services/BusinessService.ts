@@ -5,7 +5,7 @@ import type { BusinessReader, BusinessWriter } from "@/domain/business/ports";
 export class BusinessService {
   constructor(private readonly businesses: BusinessReader & BusinessWriter) {}
 
-  setUp(ownerId: string, rawName: string): Promise<Business> {
+  async setUp(ownerId: string, rawName: string): Promise<Business> {
     return this.businesses.create({
       ownerId,
       name: BusinessName.parse(rawName),
