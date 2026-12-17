@@ -1,19 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
+import { logIn } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import type { FormState } from "@/app/(auth)/actions";
 import { FormError } from "./FormError";
 
-type AuthFormProps = {
-  action: (previous: FormState, formData: FormData) => Promise<FormState>;
-  submitLabel: string;
-  isNewAccount?: boolean;
-};
-
-export function AuthForm({ action, submitLabel, isNewAccount }: AuthFormProps) {
-  const [state, formAction, pending] = useActionState(action, {});
+export function LoginForm() {
+  const [state, formAction, pending] = useActionState(logIn, {});
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
@@ -23,17 +17,18 @@ export function AuthForm({ action, submitLabel, isNewAccount }: AuthFormProps) {
         name="email"
         type="email"
         autoComplete="email"
+        defaultValue={state.values?.email}
         required
       />
       <Input
-        label={isNewAccount ? "Password (8 or more characters)" : "Password"}
+        label="Password"
         name="password"
         type="password"
-        autoComplete={isNewAccount ? "new-password" : "current-password"}
+        autoComplete="current-password"
         required
       />
       <Button type="submit" disabled={pending}>
-        {pending ? "Please wait" : submitLabel}
+        {pending ? "Please wait" : "Log in"}
       </Button>
     </form>
   );

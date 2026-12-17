@@ -11,9 +11,18 @@ import {
   setSessionCookie,
 } from "@/lib/session-cookie";
 
-export type FormState = { error?: string };
+/** `values` hands typed text (never the password) back so a failed form keeps it. */
+export type FormState = { error?: string; values?: Record<string, string> };
 
 const credentialsSchema = z.object({ email: z.string(), password: z.string() });
+const signUpSchema = z.object({
+  firstName: z.string(),
+  lastName: z.string(),
+  mobile: z.string(),
+  shopName: z.string(),
+  email: z.string(),
+  password: z.string(),
+});
 const shopSchema = z.object({ name: z.string() });
 
 async function startSession(email: string, password: string) {
@@ -25,16 +34,22 @@ export async function signUp(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const input = credentialsSchema.safeParse(Object.fromEntries(formData));
-  if (!input.success) return { error: "Enter your email and password." };
+  const fields = Object.fromEntries(formData);
+  const values = Object.fromEntries(
+    Object.entries(fields).filter(
+      ([name, value]) => name !== "password" && typeof value === "string",
+    ),
+  ) as Record<string, string>;
+  const input = signUpSchema.safeParse(fields);
+  if (!input.success) return { error: "Fill in every field.", values };
 
   try {
-    await getServices().auth.register(input.data.email, input.data.password);
+    await getServices().signUp.signUp(input.data);
     await startSession(input.data.email, input.data.password);
   } catch (error) {
-    return { error: toErrorMessage(error) };
+    return { error: toErrorMessage(error), values };
   }
-  redirect("/setup");
+  redirect("/dashboard");
 }
 
 export async function logIn(

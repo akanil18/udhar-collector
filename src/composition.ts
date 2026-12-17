@@ -8,10 +8,15 @@ import { SystemClock } from "@/infrastructure/security/SystemClock";
 import { requireEnv } from "@/lib/env";
 import { AuthService } from "@/services/AuthService";
 import { BusinessService } from "@/services/BusinessService";
+import { SignUpService } from "@/services/SignUpService";
 
 export const SESSION_LIFETIME_DAYS = 30;
 
-type Services = { auth: AuthService; business: BusinessService };
+type Services = {
+  auth: AuthService;
+  business: BusinessService;
+  signUp: SignUpService;
+};
 
 // Kept on globalThis so dev-mode reloads reuse one connection pool.
 const holder = globalThis as { __services?: Services };
@@ -24,15 +29,14 @@ export function getServices(): Services {
 
 function build(): Services {
   const pool = createPool(requireEnv("DATABASE_URL"));
-  return {
-    auth: new AuthService({
-      users: new PgUserRepository(pool),
-      sessions: new PgSessionRepository(pool),
-      hasher: new Argon2PasswordHasher(),
-      tokens: new CryptoSessionTokens(),
-      clock: new SystemClock(),
-      sessionLifetimeDays: SESSION_LIFETIME_DAYS,
-    }),
-    business: new BusinessService(new PgBusinessRepository(pool)),
-  };
+  const auth = new AuthService({
+    users: new PgUserRepository(pool),
+    sessions: new PgSessionRepository(pool),
+    hasher: new Argon2PasswordHasher(),
+    tokens: new CryptoSessionTokens(),
+    clock: new SystemClock(),
+    sessionLifetimeDays: SESSION_LIFETIME_DAYS,
+  });
+  const business = new BusinessService(new PgBusinessRepository(pool));
+  return { auth, business, signUp: new SignUpService(auth, business) };
 }
