@@ -6,6 +6,9 @@ import { InMemoryBusinessRepository } from "@/infrastructure/memory/InMemoryBusi
 import { authRepositoriesContract } from "./contracts/authRepositoriesContract";
 import { businessRepositoryContract } from "./contracts/businessRepositoryContract";
 import { customerRepositoryContract } from "./contracts/customerRepositoryContract";
+import { ledgerRepositoryContract } from "./contracts/ledgerRepositoryContract";
+import { InMemoryLedgerColumnRepository } from "@/infrastructure/memory/InMemoryLedgerColumnRepository";
+import { InMemoryLedgerEntryRepository } from "@/infrastructure/memory/InMemoryLedgerEntryRepository";
 
 authRepositoriesContract("in-memory", async () => ({
   users: new InMemoryUserRepository(),
@@ -20,4 +23,13 @@ businessRepositoryContract("in-memory", async () => ({
 customerRepositoryContract("in-memory", async () => ({
   customers: new InMemoryCustomerRepository(),
   createBusiness: async () => randomUUID(),
+}));
+
+ledgerRepositoryContract("in-memory", async () => ({
+  columns: new InMemoryLedgerColumnRepository(),
+  entries: new InMemoryLedgerEntryRepository(),
+  createShopWithCustomer: async () => ({
+    shop: randomUUID(),
+    customer: randomUUID(),
+  }),
 }));
