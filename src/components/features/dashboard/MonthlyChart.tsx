@@ -29,7 +29,12 @@ export function MonthlyChart({ months }: { months: MonthTotals[] }) {
   return (
     <div className="h-72 w-full" aria-hidden="true">
       <ResponsiveContainer>
-        <BarChart data={data} barGap={2} margin={{ left: 8, right: 8 }}>
+        <BarChart
+          data={data}
+          barGap={2}
+          margin={{ left: 8, right: 8 }}
+          accessibilityLayer={false}
+        >
           <CartesianGrid vertical={false} stroke="var(--color-mist-soft)" />
           <XAxis dataKey="month" tickLine={false} axisLine={false} />
           <YAxis
