@@ -5,14 +5,12 @@ import { z } from "zod";
 import { getServices } from "@/composition";
 import { toErrorMessage } from "@/lib/action-error";
 import { requireUser } from "@/lib/current-user";
+import { textValues, type FormState } from "@/lib/form-state";
 import {
   clearSessionCookie,
   readSessionCookie,
   setSessionCookie,
 } from "@/lib/session-cookie";
-
-/** `values` hands typed text (never the password) back so a failed form keeps it. */
-export type FormState = { error?: string; values?: Record<string, string> };
 
 const credentialsSchema = z.object({ email: z.string(), password: z.string() });
 const signUpSchema = z.object({
@@ -35,11 +33,7 @@ export async function signUp(
   formData: FormData,
 ): Promise<FormState> {
   const fields = Object.fromEntries(formData);
-  const values = Object.fromEntries(
-    Object.entries(fields).filter(
-      ([name, value]) => name !== "password" && typeof value === "string",
-    ),
-  ) as Record<string, string>;
+  const values = textValues(formData);
   const input = signUpSchema.safeParse(fields);
   if (!input.success) return { error: "Fill in every field.", values };
 
