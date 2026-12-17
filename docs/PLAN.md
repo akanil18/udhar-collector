@@ -50,17 +50,27 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Tests:** value object and service unit tests; repository contract suite; RLS; Playwright add-and-find customer.
 **Done when:** customers can be added, searched and edited, and duplicates are rejected.
 
-## Phase 4: Products, bills and payments
+## Phase 4: Customer ledger sheet (custom columns and rows)
 
-**Goal:** the core ledger.
+**Goal:** each customer has a sheet where the owner adds rows and their own columns, while the due amount stays exactly correct.
 
-- Domain: `Money`, `Product`, `Bill`, `BillItem`, `Payment`, `LedgerCalculator`.
-- Product catalog (name, sale price, cost price).
-- Customer page: total due, bills sorted by date (newest first) with their items, new bill, record payment.
-- Bills pick items from the catalog; quantities and optional manual discount.
+**Design (researched; see decision notes below)**
 
-**Tests:** `Money` and `LedgerCalculator` thoroughly (rounding, part-payments, overpayment); service tests; contract tests; Playwright full flow: add bill, record payment, due updates.
-**Done when:** the due on a customer is always correct and every bill is visible in one place.
+- Fixed core columns that cannot be removed: **Date**, **Type** (bill = customer owes, payment = customer paid) and **Amount** (money, whole paise). Only these affect the due.
+- Owner-defined extra columns: text, number or date (for example Item, Qty, Rate, Note). Name and order are editable. Removing a column hides it; the data is kept.
+- Rows are entries. Due = sum(bills) − sum(payments), calculated from the Amount column only.
+- Storage: one `ledger_entries` table with typed core columns plus one `jsonb` column for custom values keyed by column id (so renaming a column never breaks old rows). Column definitions live in `ledger_columns`. Both carry `business_id` and row-level security.
+- Column types are classes behind one `ColumnType` interface, so a new type is a new class, not an edit to an if-chain.
+- Limits: up to 10 custom columns per shop, text up to 200 characters.
+- Rows are never silently edited: a change or removal is recorded.
+
+**Open decisions (defaults used unless you say otherwise)**
+
+1. Columns are defined **per shop** and shared by every customer's sheet (consistent for reports). The alternative is per customer.
+2. The product catalog and cost prices move to Phase 6, where profit is computed from purchases and expenses.
+
+**Tests:** `Money`, `LedgerCalculator` (part-payments, overpayment, rounding), each column type's validation, service tests, repository contract suite, RLS, Playwright: add a column, add rows, see the due update.
+**Done when:** the due on a customer is always correct and every row, with its custom columns, is visible in one sheet sorted by date.
 
 ## Phase 5: Dashboard
 
@@ -76,6 +86,7 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 
 **Goal:** profit and smarter discounts.
 
+- Optional product catalog (sale and cost price) for item-level profit.
 - Suppliers, purchases, expenses.
 - Profit report by month: sales minus cost of goods minus expenses.
 - Repeat-customer insights (visits, total spend).
