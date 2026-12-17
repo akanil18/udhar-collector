@@ -8,6 +8,11 @@ import { PgUserRepository } from "@/infrastructure/postgres/PgUserRepository";
 import { authRepositoriesContract } from "./contracts/authRepositoriesContract";
 import { businessRepositoryContract } from "./contracts/businessRepositoryContract";
 import { customerRepositoryContract } from "./contracts/customerRepositoryContract";
+import { ledgerRepositoryContract } from "./contracts/ledgerRepositoryContract";
+import { PgLedgerColumnRepository } from "@/infrastructure/postgres/PgLedgerColumnRepository";
+import { PgLedgerEntryRepository } from "@/infrastructure/postgres/PgLedgerEntryRepository";
+import { CustomerName } from "@/domain/customer/CustomerName";
+import { Mobile } from "@/domain/shared/Mobile";
 import { newUser } from "./support/newUser";
 import { testDatabaseUrl } from "./support/testDatabase";
 
@@ -51,6 +56,31 @@ if (url) {
             name: BusinessName.parse(`Shop ${counter}`),
           })
         ).id;
+      },
+    };
+  });
+
+  ledgerRepositoryContract("postgres", async () => {
+    await pool.query("TRUNCATE sessions, users CASCADE");
+    const users = new PgUserRepository(pool);
+    const businesses = new PgBusinessRepository(pool);
+    const customers = new PgCustomerRepository(pool);
+    let counter = 0;
+    return {
+      columns: new PgLedgerColumnRepository(pool),
+      entries: new PgLedgerEntryRepository(pool),
+      createShopWithCustomer: async () => {
+        counter += 1;
+        const owner = await users.create(newUser(`ledger${counter}@shop.com`));
+        const shop = await businesses.create({
+          ownerId: owner.id,
+          name: BusinessName.parse(`Shop ${counter}`),
+        });
+        const customer = await customers.create(shop.id, {
+          name: CustomerName.parse("Ramesh"),
+          mobile: Mobile.parse("9876543210"),
+        });
+        return { shop: shop.id, customer: customer.id };
       },
     };
   });
