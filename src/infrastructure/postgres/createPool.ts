@@ -16,5 +16,8 @@ export function createPool(connectionString: string): pg.Pool {
   return new pg.Pool({
     connectionString: secureConnectionString(connectionString),
     max: 5,
+    // Opening a TLS connection to a remote database is slow, so keep idle ones.
+    idleTimeoutMillis: 5 * 60_000,
+    keepAlive: true,
   });
 }
