@@ -14,6 +14,13 @@ export class DuplicateColumnNameError extends DomainError {
   }
 }
 
+export class InvalidColumnTypeError extends DomainError {
+  readonly code = "invalid_column_type";
+  constructor() {
+    super("Choose text, number or date for the column.");
+  }
+}
+
 export class ColumnLimitReachedError extends DomainError {
   readonly code = "column_limit_reached";
   constructor(limit: number) {
