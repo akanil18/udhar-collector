@@ -9,7 +9,7 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 - Next.js + TypeScript strict + Tailwind, ESLint, Prettier.
 - Folder layers from `CLAUDE.md`. Path aliases.
 - Vitest and Playwright configured with one passing sample test each.
-- Supabase project, `.env.example`, migrations folder.
+- Neon Postgres project, `.env.example`, `migrations/` folder.
 - CI: lint, typecheck, test on every push.
 
 **Done when:** `npm run lint && npm run typecheck && npm test` pass in CI.
@@ -30,10 +30,10 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 
 **Goal:** an owner can sign in and land in their own shop.
 
-- Supabase Auth: Google, Facebook, phone OTP.
+- Own accounts: email and password sign-up and login (argon2id hashing, database-backed sessions in a secure cookie).
 - Protected routes (middleware). Log out.
 - First login asks for shop name, creates `businesses`.
-- Base RLS policies and the first migration.
+- Migrations: `users`, `sessions`, `businesses`, limited app role, RLS helper.
 
 **Tests:** auth guard unit tests; RLS test (user A cannot read user B's shop); Playwright for redirect when logged out.
 **Done when:** a new user signs in, names a shop, and sees an empty app shell.
@@ -43,7 +43,7 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 **Goal:** the owner manages customers.
 
 - Domain: `Customer`, `Mobile` value object, `CustomerRepository` interface, `CustomerService`.
-- Supabase and in-memory repositories (shared contract tests).
+- Postgres and in-memory repositories (shared contract tests).
 - Pages: customer list with search, add and edit customer (name, mobile).
 - Mobile unique per shop with a clear error.
 
@@ -89,7 +89,7 @@ Rules and architecture: see `CLAUDE.md`. One phase at a time; each ends with tes
 - Security review, RLS audit, input validation sweep.
 - Accessibility and performance pass.
 - Error pages, empty states, loading states.
-- Deploy to Vercel + Supabase production; backup plan.
+- Deploy to Vercel + Neon production; backup plan.
 
 ## Phase 8: Voice (separate plan)
 
