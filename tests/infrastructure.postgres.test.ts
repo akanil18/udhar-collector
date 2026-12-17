@@ -1,10 +1,13 @@
 import { afterAll } from "vitest";
+import { BusinessName } from "@/domain/business/BusinessName";
 import { createPool } from "@/infrastructure/postgres/createPool";
+import { PgCustomerRepository } from "@/infrastructure/postgres/PgCustomerRepository";
 import { PgBusinessRepository } from "@/infrastructure/postgres/PgBusinessRepository";
 import { PgSessionRepository } from "@/infrastructure/postgres/PgSessionRepository";
 import { PgUserRepository } from "@/infrastructure/postgres/PgUserRepository";
 import { authRepositoriesContract } from "./contracts/authRepositoriesContract";
 import { businessRepositoryContract } from "./contracts/businessRepositoryContract";
+import { customerRepositoryContract } from "./contracts/customerRepositoryContract";
 import { newUser } from "./support/newUser";
 import { testDatabaseUrl } from "./support/testDatabase";
 
@@ -30,6 +33,25 @@ if (url) {
       businesses: new PgBusinessRepository(pool),
       createOwner: async () =>
         (await users.create(newUser(`owner${++counter}@shop.com`))).id,
+    };
+  });
+
+  customerRepositoryContract("postgres", async () => {
+    await pool.query("TRUNCATE sessions, users CASCADE");
+    const users = new PgUserRepository(pool);
+    const businesses = new PgBusinessRepository(pool);
+    let counter = 0;
+    return {
+      customers: new PgCustomerRepository(pool),
+      createBusiness: async () => {
+        const owner = await users.create(newUser(`shop${++counter}@shop.com`));
+        return (
+          await businesses.create({
+            ownerId: owner.id,
+            name: BusinessName.parse(`Shop ${counter}`),
+          })
+        ).id;
+      },
     };
   });
 }
